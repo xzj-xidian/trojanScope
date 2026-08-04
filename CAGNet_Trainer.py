@@ -104,7 +104,7 @@ class HyperparameterConfig:
     lr: float = 0.0001
     lr_init: float = 0.0005
     batch_size: int = 16
-    weight_decay: float = 0.000001
+    weight_decay: float = 0.000000
 
     # --- Network architecture parameters ---
     encoder_layer: int = 1
@@ -113,10 +113,10 @@ class HyperparameterConfig:
     dim_feedforward: int = 1024
 
     # --- Loss function parameters ---
-    l1_lambda: float = 0.0
-    l2_lambda: float = 0.0
-    edge_initial_loss: float = 0.000001
-    edge_final_loss: float = 0.001
+    l1_lambda: float = 0.00000000001
+    l2_lambda: float = 0.0000001
+    edge_initial_loss: float = 0.000000
+    edge_final_loss: float = 0.000
     beta_init: float = 1.0
 
     # --- Regularization / Dropout parameters ---
