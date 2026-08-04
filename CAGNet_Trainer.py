@@ -108,7 +108,7 @@ class HyperparameterConfig:
 
     # --- Network architecture parameters ---
     encoder_layer: int = 1
-    transformer_layer: int = 7
+    transformer_layer: int = 10
     transformer_head: int = 1
     dim_feedforward: int = 1024
 
