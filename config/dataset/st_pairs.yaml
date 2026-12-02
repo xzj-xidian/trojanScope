@@ -1,0 +1,105 @@
+# Dataset settings: St-paired training pools + fixed 1428-graph test set
+# Directory names must match vendor/dataset/trojanNodeData_creator.py::new_dataPath[DID].
+name: st_pairs
+# All are real directories inside the project (moved, not symlinks); environment variables
+# are injected by util/config.data_env
+pyg_root: data/pyg                 # -> TND_ROOT
+merge_root: data/merge             # -> TND_MERGE_ROOT
+netlist_root: data/netlists        # -> TND_NETLIST_ROOT
+embed_model: data/models/minilm    # -> TS_LLM_MODEL_DIR (gateText embedding)
+
+# Training pools: each band has 1524 transformed infected graphs + 48 benign graphs =
+# 1572 PyG graphs (three bands strictly paired)
+# After per-graph Trojan removal, reimplant into the target St band; host / Trojan template /
+# payload routing unchanged 1:1
+train:
+  268:
+    name: DynamicHT_st085_100
+    band: '[0.85,1.0)'
+    role: adopted band (control)
+    netlists: data/netlists/DynamicHT_st085_100
+    n_graphs: 1572
+    n_positive_nodes: 30219
+  269:
+    name: DynamicHT_st075_085
+    band: '[0.75,0.85)'
+    role: shifted band (current SOTA)
+    netlists: data/netlists/DynamicHT_st075_085
+    n_graphs: 1572
+    n_positive_nodes: 30219
+  270:
+    name: DynamicHT_st065_075
+    band: '[0.65,0.75)'
+    role: additional band (weaker stealthiness, lower bound of PEND-20 sensitivity)
+    netlists: data/netlists/DynamicHT_st065_075
+    n_graphs: 1572
+    n_positive_nodes: 30219   # Paired graph-by-graph with 269; positive node count should match
+  274:
+    name: DynamicHT_st075_085_regen
+    band: '[0.75,0.85)'
+    role: paired control (075 regenerated with today's parser convention, to isolate parser drift)
+    netlists: data/netlists/DynamicHT_st075_085_regen
+    n_graphs: 1548
+    n_positive_nodes: 29760   # Shares 1500 infected graphs with 270
+
+# Main training pool (historical control, not this project's default; if needed place the
+# merge cache under data/merge/)
+main_pool:
+  dids: [253, 231, 232, 263, 266]
+  merge_name: DynamicHT_oc_new+DynamicHT_trusthub+DynamicHT_rnt+DynamicHT_oc_aug_s2+DynamicHT_oc_aug_s3_meg
+
+# Fixed test set: DIDs 233-252, 1428 graphs, zero overlap with the training parent population
+test:
+  n_graphs: 1428
+  benign_dids: [251, 252]
+  benign_graphs: 45
+  dids:
+    233: DynamicHT_TC_c2670
+    234: DynamicHT_TC_c3540
+    235: DynamicHT_TC_c5315
+    236: DynamicHT_TC_c6288
+    237: DynamicHT_TC_s13207
+    238: DynamicHT_TC_s1423
+    239: DynamicHT_TC_s15850
+    240: DynamicHT_TC_s35932
+    241: DynamicHT_TS_s13207
+    242: DynamicHT_TS_s1423
+    243: DynamicHT_TS_s15850
+    244: DynamicHT_TS_s35932
+    245: DynamicHT_RS232
+    246: DynamicHT_Attrition_s15850
+    247: DynamicHT_Attrition_s13207
+    248: DynamicHT_Attrition_c6288
+    249: DynamicHT_Attrition_c7552
+    250: DynamicHT_Attrition_aes
+    251: DynamicHT_ISCAS_IWLS_dc
+    252: DynamicHT_EFPL_dc
+
+# Paper Table 2, row-by-row in the same order (17 infected benchmarks)
+table2_order:
+  - [TRIT-TC-c2670, TC_c2670]
+  - [TRIT-TC-c3540, TC_c3540]
+  - [TRIT-TC-c5315, TC_c5315]
+  - [TRIT-TC-c6288, TC_c6288]
+  - [TRIT-TC-s13207, TC_s13207]
+  - [TRIT-TC-s1423, TC_s1423]
+  - [TRIT-TC-s15850, TC_s15850]
+  - [TRIT-TC-s35932, TC_s35932]
+  - [TRIT-TS-s13207, TS_s13207]
+  - [TRIT-TS-s1423, TS_s1423]
+  - [TRIT-TS-s15850, TS_s15850]
+  - [TRIT-TS-s35932, TS_s35932]
+  - [Attrition-s15850, Att_s15850]
+  - [Attrition-s13207, Att_s13207]
+  - [Attrition-c6288, Att_c6288]
+  - [Attrition-c7552, Att_c7552]
+  - [Attrition-aes, Att_aes]
+
+benign_names: [EFPL_dc, ISCAS_IWLS_dc]
+families: [TC, TS, Att]
+
+red_lines:
+  - The parent population of 45 benign graphs (EPFL 23 + ISCAS89 s 22) must not enter the training pool
+  - FPR must be reported together with macroFPR + pooledFPR + absolute FP count
+  - Frozen decision parameters must not be selected backwards using test metrics
+  - Single seed; must not be written into the paper's main results before dual-seed verification

@@ -1,0 +1,81 @@
+name: st085m_permtest
+tag: stband_s085m_H96L8_permtest
+train_did: 275
+train_band: '[0.85,1.0)'
+status: perm-test-only
+seed: 2031
+mix:
+  normal_p_band:
+  - 0.15
+  - 0.25
+  normal_st_band:
+  - 0.6873
+  - 0.7749
+  mode: quota
+  share: 0.1
+  min_normal: 1
+  rotator: host
+  path_independent: false
+  paired_with: 268
+  netlist_dir: data/netlists/DynamicHT_st085_100_mix
+  report: data/netlists/st085_100m_report.jsonl
+arch:
+  name: exp_clsgnn_H96
+  entry: rnt_gnn_exp.rnt_GNN
+  node_feat_in: 13
+  feature_expander_out: 21
+  hidden: 96
+  transformer_layer: 7
+  dim_feedforward: 1024
+  transformer_head: 1
+  encoder_layer: 1
+  exp_cls_branch: true
+  params: 2274740
+  ckpt_keys: 126
+hyperparams:
+  epochs_arg: 101
+  epochs_real: 100
+  optimizer: Adam
+  lr_init: 0.0005
+  lr_decay: lr_init / sqrt(1 + 0.24 * epoch)
+  batch_size: 30
+  batch_bucket: true
+  loss: CrossEntropyLoss(weight=[1,1], label_smoothing=0)
+  l2_lambda: 1.0e-07
+  beta_train_init: 1.0
+  beta_eval_force: 2.0
+  score: f1
+  w_rec: 0.6
+env_train:
+  TS_ARCH: exp
+  EXP_CLS_GNN: '1'
+  TS_EXCLUDE_HOSTS: c7552,c499,s1196,ac97_ctrl,tv80,usb_funct
+  TS_MAX_NODES: '20000'
+  V2_BETA_INIT: '2.0'
+  TS_SPLIT_SEED: '2031'
+  TS_TRAIN_FRAC: '0.800'
+  TS_HOST_CAP: '60'
+  TS_BATCH_BUCKET: '1'
+  OMP_NUM_THREADS: '12'
+  MKL_NUM_THREADS: '12'
+  OPENBLAS_NUM_THREADS: '12'
+env_dump:
+  TS_ARCH: exp
+  EXP_CLS_GNN: '1'
+  V2_BETA_INIT: '2.0'
+  V2_FORCE_BETA: '2.0'
+  V4_LAYER_NUM: '7'
+  V4_HIDDEN: '96'
+  V4_FFN: '1024'
+  V2_FEAT: '0'
+  V2_VSTRUCT: '0'
+  V2_ATTN: '0'
+  V2_HEAD: '0'
+  V2_SCORE: f1
+  V2_W_REC: '0.6'
+  OMP_NUM_THREADS: '12'
+  MKL_NUM_THREADS: '12'
+  OPENBLAS_NUM_THREADS: '12'
+  TS_TEXT_MODE: perm
+  TS_SKIP_AES: '1'
+ckpt: model/st085m/2026-11-12__exp_clsgnn_H96_L8_DID275_100ep/bestloss.pth

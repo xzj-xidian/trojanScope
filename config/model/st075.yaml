@@ -1,0 +1,85 @@
+# st075: paired retraining arm with St implantation band [0.75,0.85) (current SOTA)
+# Recipe verbatim from rp_cls_s2031_arch_and_data_20261111.md 5.1; the only variable is training-set DID 269.
+name: st075
+tag: stband_s075
+train_did: 269
+train_band: '[0.75,0.85)'
+status: sota
+seed: 2031
+
+arch:
+  name: exp_clsgnn_H96
+  entry: rnt_gnn_exp.rnt_GNN
+  node_feat_in: 13
+  feature_expander_out: 21
+  hidden: 96
+  transformer_layer: 7          # Actually 7 LocalAttentionBlocks
+  dim_feedforward: 1024
+  transformer_head: 1
+  encoder_layer: 1
+  exp_cls_branch: true          # EXP_CLS_GNN=1, one-hop neighborhood-mean residual score branch
+  params: 2274740
+  ckpt_keys: 126                # Must contain exp_cls_w1 / exp_cls_w2
+
+hyperparams:
+  epochs_arg: 101               # range(1, args.epoch) => 100 epochs, bestloss taken from the last epoch
+  epochs_real: 100
+  optimizer: Adam
+  lr_init: 0.0005
+  lr_decay: 'lr_init / sqrt(1 + 0.24 * epoch)'
+  batch_size: 30
+  batch_bucket: true
+  loss: 'CrossEntropyLoss(weight=[1,1], label_smoothing=0)'
+  l2_lambda: 1.0e-7
+  beta_train_init: 1.0
+  beta_eval_force: 2.0          # Paper convention St = exp(-2*pb0*pb1)
+  score: f1
+  w_rec: 0.6
+
+# Environment variables that must be inherited verbatim for training / export (util/config.build_env reads these two blocks directly)
+env_train:
+  TS_ARCH: exp
+  EXP_CLS_GNN: '1'
+  TS_EXCLUDE_HOSTS: 'c7552,c499,s1196,ac97_ctrl,tv80,usb_funct'
+  TS_MAX_NODES: '20000'
+  V2_BETA_INIT: '1.0'
+  TS_SPLIT_SEED: '2031'
+  TS_TRAIN_FRAC: '0.800'
+  TS_HOST_CAP: '60'
+  TS_BATCH_BUCKET: '1'
+  OMP_NUM_THREADS: '12'
+  MKL_NUM_THREADS: '12'
+  OPENBLAS_NUM_THREADS: '12'
+
+env_dump:
+  TS_ARCH: exp
+  EXP_CLS_GNN: '1'
+  V2_BETA_INIT: '1.0'
+  V2_FORCE_BETA: '2.0'
+  V4_LAYER_NUM: '7'
+  V4_HIDDEN: '96'
+  V4_FFN: '1024'
+  V2_FEAT: '0'
+  V2_VSTRUCT: '0'
+  V2_ATTN: '0'
+  V2_HEAD: '0'
+  V2_SCORE: f1
+  V2_W_REC: '0.6'
+  OMP_NUM_THREADS: '12'
+  MKL_NUM_THREADS: '12'
+  OPENBLAS_NUM_THREADS: '12'
+
+# Archived weights (model/<name>/<date>__<detail>/bestloss.pth)
+ckpt: model/st075/2026-11-11__exp_clsgnn_H96_L8_DID269_100ep/bestloss.pth
+# Historical source (original training artifact path, kept only for provenance; runs only read the ckpt above)
+ckpt_source: /home/xzj/TrojanScope/HT_Detection/result/2026-11-11/train_sota_v2_stband_s075_rnt_GNN_data[269]_01h-22m-41s_bestloss_cuda:3.pth
+
+# Frozen-decision measured values (single seed, for regression checks, not a tuning target)
+reference_metrics_frozen:
+  meanFPR: 0.00604
+  allR: 86.15
+  allP: 94.03
+  TriF1: 89.21
+  GDR: 95.81
+  pooledFPR: 0.03409
+  FP_abs: 31

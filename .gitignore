@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+
+# generated dataset / cache (rebuild from data/netlists)
+data/pyg/
+data/merge/
+data/scores/
+data/models/
+data/cache/
+data/MANIFEST.md
+
+# generated Stage-2 artefacts
+llmVerification/cache/
+llmVerification/prompts/
+llmVerification/state/
+llmVerification/answers/
+llmVerification/results/*
+!llmVerification/results/.gitkeep
+
+# training outputs
+train/runs/
+train/record/
+
+*.log

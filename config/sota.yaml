@@ -1,0 +1,60 @@
+# SOTA settings: the only currently publishable convention for model, architecture, data,
+# and frozen decision
+# All paths are relative to the project root trojanScope_code/ and resolved uniformly by
+# util/config.py.
+version: 1
+updated: 2026-11-12
+
+# Current SOTA = st075 (retrained with St implantation band [0.75,0.85), capbase_s2031 / H96)
+sota: st075
+reason: >-
+  The single same-recipe arm with the highest TriF1 (89.21) and highest allP (94.03) in the
+  PEND-20 sensitivity diagnostic; single seed=2031, for diagnosis only, not included in the
+  paper's main results, not backfilled into tab:band_sensitivity.
+
+model_config: config/model/st075.yaml
+dataset_config: config/dataset/st_pairs.yaml
+# The original legacy_config (a read-only reuse layer pointing to HT_Detection) has been
+# removed: netlist parsing / dataset construction / model definition / training and export
+# scripts have all been consolidated into this project.
+
+# Frozen decision (paper Preliminary column; must not be selected backwards using test metrics)
+decision:
+  M1: 18
+  M2: 300
+  rho: 0.6
+  kmin: 4
+  T: 3
+pure_threshold: 0.99
+
+runtime:
+  n_test_graphs: 1428
+  test_dids: [233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244,
+              245, 246, 247, 248, 249, 250, 251, 252]
+  split_seed: 2031
+  train_frac: 0.800
+  host_cap: 60
+
+paths:
+  model_root: model
+  scores: data/scores
+  stage1_out: train/record/stage1
+  train_record: train/record
+  prompts_zh: llmVerification/results/_pipe_prompts/zh
+  prompts_en: llmVerification/results/_pipe_prompts/en
+  llm_results: llmVerification/results
+  llm_cache: llmVerification/cache
+  pyg: data/pyg
+  netlists: data/netlists
+  runs: train/runs
+
+# Stage-2 default values (can be overridden by CLI / PYCHARM_DEFAULTS inside PyCharm)
+stage2:
+  langs: [zh, en]
+  variant: full
+  llm_model: gpt-oss:120b
+  ollama_url: http://127.0.0.1:11434/api/generate
+  limit: 0            # 0 = all 1428 graphs
+  no_llm: false       # true = RuleOnly / keep-original-decision baseline, do not call ollama
+  with_graphs: false  # true = bridge PyG to fetch gate names/features and use core.SubgraphBuilder
+                      #        to build the full context
