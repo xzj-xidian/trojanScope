@@ -1,0 +1,96 @@
+# Dataset settings: St-paired training pools + fixed 1428-graph test set
+# Directory names must match vendor/dataset/trojanNodeData_creator.py::new_dataPath[DID].
+name: st_pairs
+# All are real directories inside the project (moved, not symlinks); environment variables
+# are injected by util/config.data_env
+pyg_root: data/pyg                 # -> TND_ROOT
+merge_root: data/merge             # -> TND_MERGE_ROOT
+netlist_root: data/netlists        # -> TND_NETLIST_ROOT
+embed_model: data/models/minilm    # -> TS_LLM_MODEL_DIR (gateText embedding)
+
+# After per-graph Trojan removal, reimplant into the target St band; host / Trojan template /
+# payload routing unchanged 1:1
+train:
+  268:
+    name: DynamicHT_st085_100
+    band: '[0.85,1.0)'
+    role: adopted band (control)
+    netlists: data/netlists/DynamicHT_st085_100
+    n_graphs: 1351
+    n_positive_nodes: 30219
+  269:
+    name: DynamicHT_st075_085
+    band: '[0.75,0.85)'
+    role: shifted band (current SOTA)
+    netlists: data/netlists/DynamicHT_st075_085
+    n_graphs: 1351
+    n_positive_nodes: 30219
+  270:
+    name: DynamicHT_st065_075
+    band: '[0.65,0.75)'
+    role: additional band (weaker stealthiness, lower bound of PEND-20 sensitivity)
+    netlists: data/netlists/DynamicHT_st065_075
+    n_graphs: 1351
+    n_positive_nodes: 30219   # Paired graph-by-graph with 269; positive node count should match
+  274:
+    name: DynamicHT_st075_085_regen
+    band: '[0.75,0.85)'
+    role: paired control (075 regenerated with today's parser convention, to isolate parser drift)
+    netlists: data/netlists/DynamicHT_st075_085_regen
+    n_graphs: 1548   # historical control, not a release pool
+    n_positive_nodes: 29760   # Shares 1500 infected graphs with 270
+
+# Main training pool (historical control, not this project's default; if needed place the
+# merge cache under data/merge/)
+main_pool:
+  dids: [253, 231, 232, 263, 266]
+  merge_name: DynamicHT_oc_new+DynamicHT_trusthub+DynamicHT_rnt+DynamicHT_oc_aug_s2+DynamicHT_oc_aug_s3_meg
+
+test:
+  n_graphs: 1428
+  benign_dids: [251, 252]
+  benign_graphs: 45
+  dids:
+    233: DynamicHT_TC_c2670
+    234: DynamicHT_TC_c3540
+    235: DynamicHT_TC_c5315
+    236: DynamicHT_TC_c6288
+    237: DynamicHT_TC_s13207
+    238: DynamicHT_TC_s1423
+    239: DynamicHT_TC_s15850
+    240: DynamicHT_TC_s35932
+    241: DynamicHT_TS_s13207
+    242: DynamicHT_TS_s1423
+    243: DynamicHT_TS_s15850
+    244: DynamicHT_TS_s35932
+    246: DynamicHT_Attrition_s15850
+    247: DynamicHT_Attrition_s13207
+    248: DynamicHT_Attrition_c6288
+    249: DynamicHT_Attrition_c7552
+    250: DynamicHT_Attrition_aes
+    251: DynamicHT_ISCAS_IWLS_dc
+    252: DynamicHT_EFPL_dc
+
+# 17 infected benchmarks, row-by-row in table order
+table2_order:
+  - [TRIT-TC-c2670, TC_c2670]
+  - [TRIT-TC-c3540, TC_c3540]
+  - [TRIT-TC-c5315, TC_c5315]
+  - [TRIT-TC-c6288, TC_c6288]
+  - [TRIT-TC-s13207, TC_s13207]
+  - [TRIT-TC-s1423, TC_s1423]
+  - [TRIT-TC-s15850, TC_s15850]
+  - [TRIT-TC-s35932, TC_s35932]
+  - [TRIT-TS-s13207, TS_s13207]
+  - [TRIT-TS-s1423, TS_s1423]
+  - [TRIT-TS-s15850, TS_s15850]
+  - [TRIT-TS-s35932, TS_s35932]
+  - [Attrition-s15850, Att_s15850]
+  - [Attrition-s13207, Att_s13207]
+  - [Attrition-c6288, Att_c6288]
+  - [Attrition-c7552, Att_c7552]
+  - [Attrition-aes, Att_aes]
+
+benign_names: [EFPL_dc, ISCAS_IWLS_dc]
+families: [TC, TS, Att]
+
